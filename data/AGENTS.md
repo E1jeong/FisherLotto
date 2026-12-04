@@ -18,6 +18,7 @@ Depends on `domain` only. Keep DTOs, Room entities, and provider responses insid
 
 - Any persisted Room schema change requires bumping `AppDatabase.version` and registering a `Migration` in `di/DatabaseModule.kt`; `exportSchema = false`, so `AutoMigration` is unavailable.
 - Billing entitlement and token handling must remain idempotent and provider-verified.
+- Release builds run R8. Gson maps JSON by field name, so `consumer-rules.pro` keeps `com.queentech.data.model.**` and the cached `NewsArticle`; any other class serialized with Gson needs its own keep rule.
 
 ## Verify
 
