@@ -275,7 +275,7 @@ private fun StatisticTabRow(
 @Composable
 private fun IssuedStatsSection(
     modifier: Modifier = Modifier,
-    statsList: List<GetLottoStats>,
+    statsList: List<IssuedStatsRow>,
     isLoading: Boolean,
     onRetry: () -> Unit,
 ) {
@@ -335,11 +335,17 @@ private fun IssuedStatsSection(
                 }
             }
         } else {
-            statsList.forEachIndexed { index, data ->
-                IssuedStatsTableRow(
-                    data = data,
-                    isEvenRow = index % 2 == 0,
-                )
+            statsList.forEachIndexed { index, row ->
+                when (row) {
+                    is IssuedStatsRow.Ready -> IssuedStatsTableRow(
+                        data = row.stats,
+                        isEvenRow = index % 2 == 0,
+                    )
+                    is IssuedStatsRow.Pending -> IssuedStatsPendingRow(
+                        round = row.round,
+                        isEvenRow = index % 2 == 0,
+                    )
+                }
             }
         }
     }
@@ -440,6 +446,44 @@ private fun IssuedStatsTableRow(
             AutoSizeText(
                 text = formatCount(data.grade5),
                 modifier = Modifier.weight(issuedStatsColumnWeights[6]),
+                textAlign = TextAlign.Center,
+                color = TextSecondary,
+                fontSize = 13.sp,
+            )
+        }
+        HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+    }
+}
+
+// 추첨은 끝났지만 발급 통계가 아직 서버에 올라오지 않은 회차 (서버 8404)
+@Composable
+private fun IssuedStatsPendingRow(
+    modifier: Modifier = Modifier,
+    round: Int,
+    isEvenRow: Boolean,
+) {
+    val rowBg = if (isEvenRow) CardBg else SectionBg
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(rowBg)
+                .padding(vertical = Paddings.large, horizontal = Paddings.medium),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AutoSizeText(
+                text = "$round",
+                modifier = Modifier.weight(issuedStatsColumnWeights[0]),
+                textAlign = TextAlign.Center,
+                color = TextPrimary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+            )
+            Box(modifier = Modifier.width(1.dp).height(24.dp).background(DividerColor))
+            Text(
+                text = "집계 중",
+                modifier = Modifier.weight(issuedStatsColumnWeights.drop(1).sum()),
                 textAlign = TextAlign.Center,
                 color = TextSecondary,
                 fontSize = 13.sp,
@@ -674,9 +718,10 @@ fun StatisticScreenPreview() {
                         createMockLotto("1159", "7", "28"),
                     ),
                     issuedStatsList = listOf(
-                        GetLottoStats(round = "1161", pdate = "2026-02-07", grade1 = 1, grade2 = 3, grade3 = 12, grade4 = 40, grade5 = 120, combiCount = 200),
-                        GetLottoStats(round = "1160", pdate = "2026-01-31", grade1 = 0, grade2 = 2, grade3 = 9, grade4 = 35, grade5 = 110, combiCount = 180),
-                        GetLottoStats(round = "1159", pdate = "2026-01-24", grade1 = 1, grade2 = 1, grade3 = 10, grade4 = 38, grade5 = 115, combiCount = 190),
+                        IssuedStatsRow.Pending(round = 1162),
+                        IssuedStatsRow.Ready(GetLottoStats(round = "1161", pdate = "2026-02-07", grade1 = 1, grade2 = 3, grade3 = 12, grade4 = 40, grade5 = 120, combiCount = 200)),
+                        IssuedStatsRow.Ready(GetLottoStats(round = "1160", pdate = "2026-01-31", grade1 = 0, grade2 = 2, grade3 = 9, grade4 = 35, grade5 = 110, combiCount = 180)),
+                        IssuedStatsRow.Ready(GetLottoStats(round = "1159", pdate = "2026-01-24", grade1 = 1, grade2 = 1, grade3 = 10, grade4 = 38, grade5 = 115, combiCount = 190)),
                     ),
                     isLoading = false
                 ),

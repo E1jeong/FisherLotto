@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName
 import com.queentech.domain.model.lotto.GetLottoStats
 
 data class GetLottoStatsResponse(
+    @SerializedName("status") val status: String? = null,
     @SerializedName("lottoRound") val round: Int,
     @SerializedName("pickDate") val pdate: String,
     @SerializedName("grade1") val grade1: Int,

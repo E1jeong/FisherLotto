@@ -165,21 +165,26 @@ class StatisticViewModel @Inject constructor(
         Pair(fetched, hasError)
     }
 
-    private suspend fun fetchStatsRange(start: Int, end: Int): Pair<List<GetLottoStats>, Boolean> = coroutineScope {
+    private suspend fun fetchStatsRange(start: Int, end: Int): Pair<List<IssuedStatsRow>, Boolean> = coroutineScope {
         var hasError = false
         val fetched = (start..end).map { round ->
             async {
-                getLottoStatsUseCase(round)
+                round to getLottoStatsUseCase(round)
             }
         }
             .awaitAll()
-            .mapNotNull { result ->
-                if (result.isFailure) {
-                    hasError = true
-                }
-                result.getOrNull()
+            .mapNotNull { (round, result) ->
+                result.fold(
+                    onSuccess = { stats ->
+                        if (stats == null) IssuedStatsRow.Pending(round) else IssuedStatsRow.Ready(stats)
+                    },
+                    onFailure = {
+                        hasError = true
+                        null
+                    },
+                )
             }
-            .sortedByDescending { it.roundInt }
+            .sortedByDescending { it.round }
         Pair(fetched, hasError)
     }
 }
@@ -187,11 +192,23 @@ class StatisticViewModel @Inject constructor(
 @Immutable
 data class StatisticState(
     val lottoList: List<GetLottoNumber> = emptyList(), // 데이터 타입 변경
-    val issuedStatsList: List<GetLottoStats> = emptyList(), // 발급 번호 당첨 통계
+    val issuedStatsList: List<IssuedStatsRow> = emptyList(), // 발급 번호 당첨 통계
     val isLoading: Boolean = false,
     val isPaginating: Boolean = false,
     val nextRoundToFetch: Int? = null,
 )
+
+// 발급 통계 한 행: 집계 완료(Ready) 또는 서버에 아직 올라오지 않은 회차(Pending)
+@Immutable
+sealed interface IssuedStatsRow {
+    val round: Int
+
+    data class Ready(val stats: GetLottoStats) : IssuedStatsRow {
+        override val round: Int get() = stats.roundInt
+    }
+
+    data class Pending(override val round: Int) : IssuedStatsRow
+}
 
 sealed interface StatisticSideEffect {
     data class Toast(val message: String) : StatisticSideEffect

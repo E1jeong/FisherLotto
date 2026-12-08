@@ -10,9 +10,16 @@ class GetLottoStatsUseCaseImpl @Inject constructor(
     private val subLottoService: SubLottoService,
 ) : GetLottoStatsUseCase {
 
-    override suspend fun invoke(round: Int): Result<GetLottoStats> = kotlin.runCatching {
+    override suspend fun invoke(round: Int): Result<GetLottoStats?> = kotlin.runCatching {
         val response = subLottoService.getStats(round = round)
 
+        // 8404: T_RESULT_COMBI에 해당 회차가 아직 올라오지 않음 (오류 아님)
+        if (response.status == STATUS_NOT_AGGREGATED) return@runCatching null
+
         response.toDomainModel()
+    }
+
+    private companion object {
+        const val STATUS_NOT_AGGREGATED = "8404"
     }
 }

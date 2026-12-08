@@ -10,6 +10,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.orbitmvi.orbit.test.Item
@@ -58,13 +59,81 @@ class StatisticViewModelTest {
                 if (
                     item is Item.StateItem &&
                     !item.value.isLoading &&
-                    item.value.issuedStatsList.all { it.grade1 == 99 }
+                    item.value.issuedStatsList.all { (it as IssuedStatsRow.Ready).stats.grade1 == 99 }
                 ) {
                     retriedState = item.value
                 }
             }
 
             assertEquals(initialLottoList, retriedState.lottoList)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun `8404 회차는 집계 중 행으로 표시하고 토스트를 띄우지 않는다`() = runTest {
+        coEvery { getLottoNumberUseCase(any()) } answers {
+            val requestedRound = firstArg<Int>()
+            Result.success(createLotto(if (requestedRound == 0) 5 else requestedRound))
+        }
+        coEvery { getLottoStatsUseCase(any()) } answers {
+            val round = firstArg<Int>()
+            Result.success(if (round == 5) null else createStats(round, grade1 = 1))
+        }
+
+        val viewModel = StatisticViewModel(getLottoNumberUseCase, getLottoStatsUseCase)
+
+        viewModel.test(this) {
+            expectInitialState()
+            runOnCreate()
+
+            val sideEffects = mutableListOf<StatisticSideEffect>()
+            var loadedState: StatisticState? = null
+            while (loadedState == null) {
+                when (val item = awaitItem()) {
+                    is Item.SideEffectItem -> sideEffects += item.value
+                    is Item.StateItem -> if (!item.value.isLoading && item.value.issuedStatsList.isNotEmpty()) {
+                        loadedState = item.value
+                    }
+                    else -> Unit
+                }
+            }
+
+            assertEquals(
+                listOf(5, 4, 3, 2, 1),
+                loadedState.issuedStatsList.map { it.round },
+            )
+            assertEquals(IssuedStatsRow.Pending(5), loadedState.issuedStatsList.first())
+            assertTrue(sideEffects.isEmpty())
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun `발급 통계 조회가 실패하면 토스트를 띄운다`() = runTest {
+        coEvery { getLottoNumberUseCase(any()) } answers {
+            val requestedRound = firstArg<Int>()
+            Result.success(createLotto(if (requestedRound == 0) 5 else requestedRound))
+        }
+        coEvery { getLottoStatsUseCase(any()) } answers {
+            val round = firstArg<Int>()
+            if (round == 5) Result.failure(RuntimeException("Network error"))
+            else Result.success(createStats(round, grade1 = 1))
+        }
+
+        val viewModel = StatisticViewModel(getLottoNumberUseCase, getLottoStatsUseCase)
+
+        viewModel.test(this) {
+            expectInitialState()
+            runOnCreate()
+
+            var toast: StatisticSideEffect? = null
+            while (toast == null) {
+                val item = awaitItem()
+                if (item is Item.SideEffectItem) toast = item.value
+            }
+
+            assertEquals(StatisticSideEffect.Toast("일부 회차 정보를 불러오지 못했습니다."), toast)
             cancelAndIgnoreRemainingItems()
         }
     }
