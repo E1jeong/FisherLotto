@@ -6,8 +6,6 @@ This is a code-navigation and safety guide, not project history. Product context
 
 Keep the owner-facing `README.md` in Korean, preserving code identifiers. Use the nearest module guide before changing a module.
 
-Repository skills: `.agents/skills/<name>/SKILL.md` (`android-feature`, `release-check`, `review`); if one matches the task and is not in your skill catalog, read it before starting.
-
 ## Code Map
 
 | Module | Responsibility | Orient first | Local guide |
