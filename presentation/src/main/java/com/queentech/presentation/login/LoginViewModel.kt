@@ -121,7 +121,7 @@ class LoginViewModel @Inject constructor(
         val cachedEmail = fcmRepository.getCachedEmail()
         if (token == cachedToken && email == cachedEmail) return
 
-        fcmRepository.sendTokenToServer(email, token)
+        fcmRepository.sendTokenToServer(token)
             .onSuccess {
                 fcmRepository.saveTokenToCache(token)
                 fcmRepository.saveEmailToCache(email)

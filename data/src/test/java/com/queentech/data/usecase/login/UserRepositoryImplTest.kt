@@ -5,7 +5,6 @@ import com.queentech.data.database.room.dao.LottoIssueDao
 import com.queentech.data.database.room.dao.ScanHistoryDao
 import com.queentech.data.model.common.CommonResponseDto
 import com.queentech.data.model.login.EmailRequestBody
-import com.queentech.data.model.login.GetUserRequestBody
 import com.queentech.data.model.login.RecoverUserRequestBody
 import com.queentech.data.model.login.RecoverUserResponseDto
 import com.queentech.data.model.login.SignUpUserRequestBody
@@ -103,8 +102,9 @@ class UserRepositoryImplTest {
                     verificationToken = "one-time-proof",
                 )
             )
-        } returns CommonResponseDto(status = "8200")
+        } returns CommonResponseDto(status = "8200", sessionToken = "session-1")
         coJustRun { localDataSource.saveUser(user) }
+        coJustRun { localDataSource.saveSessionToken("session-1") }
 
         val result = repository.signUp(
             name = user.name,
@@ -116,6 +116,7 @@ class UserRepositoryImplTest {
 
         assertTrue(result.isSuccess)
         coVerify { localDataSource.saveUser(user) }
+        coVerify { localDataSource.saveSessionToken("session-1") }
     }
 
     @Test
@@ -159,8 +160,10 @@ class UserRepositoryImplTest {
             birth = recoveredUser.birth,
             phone = recoveredUser.phone,
             tier = recoveredUser.tier,
+            sessionToken = "session-1",
         )
         coJustRun { localDataSource.saveUser(recoveredUser) }
+        coJustRun { localDataSource.saveSessionToken("session-1") }
 
         val result = repository.recoverAccount(
             email = " User@Example.com ",
@@ -171,6 +174,7 @@ class UserRepositoryImplTest {
         assertEquals(recoveredUser, result.getOrThrow())
         assertEquals(recoveredUser, repository.currentUser.value)
         coVerify { localDataSource.saveUser(recoveredUser) }
+        coVerify { localDataSource.saveSessionToken("session-1") }
     }
 
     @Test
@@ -195,6 +199,7 @@ class UserRepositoryImplTest {
     @Test
     fun `deleteAccount clears local data only when server withdrawal succeeds`() = runTest {
         loadCachedUser()
+        coEvery { localDataSource.getSessionToken() } returns "session-1"
         coEvery { userService.withdraw(any()) } returns CommonResponseDto(status = "8200")
         coJustRun { localDataSource.clear() }
         coJustRun { lottoIssueDao.deleteAll() }
@@ -203,7 +208,7 @@ class UserRepositoryImplTest {
         val result = repository.deleteAccount()
 
         assertTrue(result.isSuccess)
-        coVerify { userService.withdraw(GetUserRequestBody(email = user.email, phone = user.phone)) }
+        coVerify { userService.withdraw("Bearer session-1") }
         coVerify { localDataSource.clear() }
         coVerify { lottoIssueDao.deleteAll() }
         coVerify { scanHistoryDao.deleteAll() }
@@ -212,6 +217,7 @@ class UserRepositoryImplTest {
     @Test
     fun `deleteAccount preserves local data when server returns failure status`() = runTest {
         loadCachedUser()
+        coEvery { localDataSource.getSessionToken() } returns "session-1"
         coEvery { userService.withdraw(any()) } returns CommonResponseDto(status = "8655")
 
         val result = repository.deleteAccount()
@@ -225,6 +231,7 @@ class UserRepositoryImplTest {
     @Test
     fun `deleteAccount preserves local data when server request throws`() = runTest {
         loadCachedUser()
+        coEvery { localDataSource.getSessionToken() } returns "session-1"
         coEvery { userService.withdraw(any()) } throws RuntimeException("Timeout")
 
         val result = repository.deleteAccount()

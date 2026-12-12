@@ -22,9 +22,6 @@ interface FcmRepository {
     // 알림 권한 사전 안내 표시 이력 저장
     suspend fun markNotificationPermissionPromptShown()
 
-    // Next.js 서브 서버로 토큰 전송
-    suspend fun sendTokenToServer(email: String, fcmToken: String): Result<Unit>
-
-    // 서브 서버에서 유저 데이터 삭제
-    suspend fun deleteUser(email: String): Result<Unit>
+    // Next.js 서브 서버로 토큰 전송 (저장된 세션 토큰의 계정에 등록)
+    suspend fun sendTokenToServer(fcmToken: String): Result<Unit>
 }

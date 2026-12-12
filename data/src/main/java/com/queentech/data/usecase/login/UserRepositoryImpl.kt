@@ -87,6 +87,7 @@ class UserRepositoryImpl @Inject constructor(
                 ?: throw IllegalStateException("Invalid recovered tier"),
         )
         localDataSource.saveUser(user)
+        response.sessionToken?.let { localDataSource.saveSessionToken(it) }
         _currentUser.value = user
         user
     }
@@ -108,10 +109,12 @@ class UserRepositoryImpl @Inject constructor(
                 verificationToken = verificationToken,
             )
 
-            val response = userService.signUpUser(requestBody).toDomainModel()
+            val responseDto = userService.signUpUser(requestBody)
+            val response = responseDto.toDomainModel()
             if (response.statusInt == SignUpResultStatus.OK.status) {
                 val user = User(name, normalizedEmail, birth, phone)
                 localDataSource.saveUser(user) // DataStore에 영속 저장
+                responseDto.sessionToken?.let { localDataSource.saveSessionToken(it) }
                 Result.success(user)
             } else {
                 val status = SignUpResultStatus.entries.firstOrNull {
@@ -185,9 +188,9 @@ class UserRepositoryImpl @Inject constructor(
             ?: return Result.failure(Exception("로그인된 사용자가 없습니다."))
 
         return try {
-            val response = userService.withdraw(
-                GetUserRequestBody(email = user.email, phone = user.phone)
-            ).toDomainModel()
+            val sessionToken = localDataSource.getSessionToken()
+                ?: return Result.failure(Exception("회원탈퇴에 실패했습니다."))
+            val response = userService.withdraw("Bearer $sessionToken").toDomainModel()
             if (response.statusInt == SignUpResultStatus.OK.status) {
                 logout()
                 Result.success(Unit)

@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.queentech.domain.model.login.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -18,6 +19,7 @@ class UserLocalDataSource @Inject constructor(
         private val KEY_PHONE = stringPreferencesKey("phone")
         private val KEY_EMAIL = stringPreferencesKey("email")
         private val KEY_TIER = stringPreferencesKey("tier")
+        private val KEY_SESSION_TOKEN = stringPreferencesKey("session_token")
     }
 
     // 저장
@@ -48,6 +50,17 @@ class UserLocalDataSource @Inject constructor(
         dataStore.edit { prefs ->
             prefs[KEY_TIER] = tier
         }
+    }
+
+    // 서브 서버 세션 토큰 (가입·복구 응답으로만 발급, 로그아웃 시 clear()로 함께 삭제)
+    suspend fun saveSessionToken(token: String) {
+        dataStore.edit { prefs ->
+            prefs[KEY_SESSION_TOKEN] = token
+        }
+    }
+
+    suspend fun getSessionToken(): String? {
+        return dataStore.data.first()[KEY_SESSION_TOKEN]
     }
 
     // 삭제 (로그아웃 시)

@@ -7,4 +7,5 @@ data class RecoverUserResponseDto(
     val birth: String? = null,
     val phone: String? = null,
     val tier: String? = null,
+    val sessionToken: String? = null,
 )

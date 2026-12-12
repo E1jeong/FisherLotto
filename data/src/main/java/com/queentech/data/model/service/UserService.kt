@@ -8,6 +8,7 @@ import com.queentech.data.model.login.SignUpUserRequestBody
 import com.queentech.data.model.login.VerifyEmailCodeRequestBody
 import com.queentech.data.model.common.CommonResponseDto
 import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface UserService {
@@ -38,6 +39,6 @@ interface UserService {
 
     @POST("api/users/withdraw")
     suspend fun withdraw(
-        @Body request: GetUserRequestBody,
+        @Header("Authorization") authorization: String,
     ): CommonResponseDto
 }

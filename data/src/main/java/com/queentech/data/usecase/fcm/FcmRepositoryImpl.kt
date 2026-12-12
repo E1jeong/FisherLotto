@@ -2,7 +2,7 @@ package com.queentech.data.usecase.fcm
 
 import com.google.firebase.messaging.FirebaseMessaging
 import com.queentech.data.database.datastore.FcmLocalDataSource
-import com.queentech.data.model.fcm.DeleteUserRequest
+import com.queentech.data.database.datastore.UserLocalDataSource
 import com.queentech.data.model.fcm.FcmTokenRequest
 import com.queentech.data.model.service.FcmService
 import com.queentech.domain.usecase.fcm.FcmRepository
@@ -12,6 +12,7 @@ import kotlin.coroutines.resume
 
 class FcmRepositoryImpl @Inject constructor(
     private val fcmLocalDataSource: FcmLocalDataSource,
+    private val userLocalDataSource: UserLocalDataSource,
     private val fcmService: FcmService,
 ) : FcmRepository {
 
@@ -45,18 +46,11 @@ class FcmRepositoryImpl @Inject constructor(
         fcmLocalDataSource.markNotificationPermissionPromptShown()
     }
 
-    override suspend fun sendTokenToServer(email: String, fcmToken: String): Result<Unit> {
+    override suspend fun sendTokenToServer(fcmToken: String): Result<Unit> {
         return try {
-            fcmService.registerToken(FcmTokenRequest(email = email, fcmToken = fcmToken))
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    override suspend fun deleteUser(email: String): Result<Unit> {
-        return try {
-            fcmService.deleteUser(DeleteUserRequest(email = email))
+            val sessionToken = userLocalDataSource.getSessionToken()
+                ?: return Result.failure(IllegalStateException("Missing session token"))
+            fcmService.registerToken("Bearer $sessionToken", FcmTokenRequest(fcmToken = fcmToken))
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)

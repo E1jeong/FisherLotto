@@ -194,7 +194,7 @@ class AccountRecoveryViewModel @Inject constructor(
     private suspend fun registerFcmToken(email: String) {
         val token = fcmRepository.getFreshToken() ?: return
         if (token == fcmRepository.getCachedToken() && email == fcmRepository.getCachedEmail()) return
-        fcmRepository.sendTokenToServer(email, token)
+        fcmRepository.sendTokenToServer(token)
             .onSuccess {
                 fcmRepository.saveTokenToCache(token)
                 fcmRepository.saveEmailToCache(email)
