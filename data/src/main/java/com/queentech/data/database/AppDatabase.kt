@@ -10,7 +10,7 @@ import com.queentech.data.database.room.entity.ScanHistoryEntity
 @Database(
     entities = [LottoIssueEntity::class, ScanHistoryEntity::class],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun lottoIssueDao(): LottoIssueDao
