@@ -50,9 +50,17 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17' # 안드로이드 프로젝트 버전에 맞게 수정 가능 (보통 11 또는 17)
+          cache: gradle
 
       - name: 2-5. 구글 서비스 JSON 파일 복구하기
-        run: echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > app/google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" | base64 --decode > app/google-services.json
+
+      - name: 2-6. 단위 테스트 (실패하면 배포 중단)
+        run: |
+          chmod +x gradlew
+          ./gradlew test
 
       - name: 3. 앱 빌드하기 (App Bundle 생성)
         run: |
