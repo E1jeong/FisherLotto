@@ -180,7 +180,7 @@ fun MyPageScreen(
         visible = state.showExpectedNumberResetDialog,
         headerLabel = "PREMIUM",
         title = "구독 혜택이 적용되었습니다",
-        message = "당첨 예상번호 화면에서 새로운 번호를 다시 발급해 주세요.",
+        message = "추천 번호 화면에서 새로운 번호를 다시 발급해 주세요.",
         confirmText = "확인",
         showDismissButton = false,
         confirmColor = AccentBlue,
@@ -379,7 +379,7 @@ private fun SubscriptionSection(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "발급 게임수 증가, 지난주 예상번호 당첨 확인",
+                text = "발급 게임수 증가, 지난주 추천 번호 결과 확인",
                 color = TextSecondary,
                 fontSize = 12.sp,
             )

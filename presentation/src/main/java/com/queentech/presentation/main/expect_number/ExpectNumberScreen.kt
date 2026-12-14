@@ -114,7 +114,7 @@ private fun IssuingNumberLoadingDialog() {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "당첨 예상 번호를 분석 중입니다...",
+                    text = "추천 번호를 준비 중입니다...",
                     color = TextPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
@@ -150,7 +150,7 @@ private fun ExpectNumberContent(
         WeekSection(
             modifier = Modifier.weight(1f),
             label = "LAST WEEK",
-            labelKor = "저번주 예상 번호",
+            labelKor = "저번주 추천 번호",
             dateRange = lastWeekRange,
             accentColor = LastWeekAccent,
             numbers = lastWeekNumbers,
@@ -176,7 +176,7 @@ private fun ExpectNumberContent(
         WeekSection(
             modifier = Modifier.weight(1f),
             label = "THIS WEEK",
-            labelKor = "이번주 예상 번호",
+            labelKor = "이번주 추천 번호",
             dateRange = thisWeekRange,
             accentColor = AccentBlue,
             numbers = thisWeekNumbers,

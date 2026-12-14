@@ -23,7 +23,7 @@ sealed class MainNav(
 ) : Destination {
 
     data object Camera : MainNav(CAMERA, "당첨 확인", Icons.Filled.CameraAlt)
-    data object ExpectNumber : MainNav(EXPECT_NUMBER, "예상 번호", Icons.Filled.LooksOne)
+    data object ExpectNumber : MainNav(EXPECT_NUMBER, "추천 번호", Icons.Filled.LooksOne)
     data object Home : MainNav(HOME, "홈", Icons.Filled.Home)
     data object Statistic : MainNav(STATISTIC, "통계", Icons.Filled.AutoGraph)
     data object MyPage : MainNav(MY_PAGE, "내 정보", Icons.Filled.AccountCircle)
