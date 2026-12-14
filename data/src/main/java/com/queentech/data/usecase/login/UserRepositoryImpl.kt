@@ -159,7 +159,8 @@ class UserRepositoryImpl @Inject constructor(
         _currentUser.value = user
     }
 
-    override suspend fun logout() {
+    // 탈퇴 후 로컬 세션·발급 이력·스캔 이력 정리
+    private suspend fun clearLocalSession() {
         _currentUser.value = null
         runCatching { localDataSource.clear() }
         runCatching { lottoIssueDao.deleteAll() }
@@ -177,7 +178,7 @@ class UserRepositoryImpl @Inject constructor(
             if (response.statusInt != SignUpResultStatus.OK.status) {
                 throw Exception("회원탈퇴에 실패했습니다.")
             }
-            logout()
+            clearLocalSession()
         }
     }
 }

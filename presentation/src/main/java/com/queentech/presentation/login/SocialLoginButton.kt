@@ -1,3 +1,5 @@
+package com.queentech.presentation.login
+
 // 소셜 로그인 UI 껍데기. 호출부는 없다.
 //
 // 카카오/구글 로그인은 구현된 적이 없고, 2026-08-12에 남아 있던 흔적

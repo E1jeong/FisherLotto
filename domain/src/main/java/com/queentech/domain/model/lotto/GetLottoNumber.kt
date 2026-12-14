@@ -33,9 +33,7 @@ data class GetLottoNumber(
     val thirdCountInt get() = thirdCount.toCleanInt()
     val thirdMoneyLong get() = thirdMoney.toCleanLong()
     val fourthCountInt get() = fourthCount.toCleanInt()
-    val fourthMoneyLong get() = fourthMoney.toCleanLong()
     val fifthCountInt get() = fifthCount.toCleanInt()
-    val fifthMoneyLong get() = fifthMoney.toCleanLong()
 
     val bonusInt get() = bonus.toCleanInt()
     val num1Int get() = num1.toCleanInt()
