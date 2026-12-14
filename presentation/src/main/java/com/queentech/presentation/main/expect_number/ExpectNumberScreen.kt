@@ -1,9 +1,6 @@
 package com.queentech.presentation.main.expect_number
 
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -290,20 +287,15 @@ private fun WeekSection(
         if (!isIssued) {
             EmptyState(emoji = emptyEmoji, message = emptyMessage)
         } else {
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn() + slideInVertically()
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    itemsIndexed(numbers) { index, numberSet ->
-                        LottoNumberRow(
-                            index = index + 1,
-                            numberSet = numberSet,
-                            winningNumbers = winningNumbers
-                        )
-                    }
+                itemsIndexed(numbers) { index, numberSet ->
+                    LottoNumberRow(
+                        index = index + 1,
+                        numberSet = numberSet,
+                        winningNumbers = winningNumbers
+                    )
                 }
             }
         }

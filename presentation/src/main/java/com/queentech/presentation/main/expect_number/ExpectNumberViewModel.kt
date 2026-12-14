@@ -67,8 +67,6 @@ class ExpectNumberViewModel @Inject constructor(
             reduce {
                 state.copy(
                     userEmail = cachedUser.email,
-                    userName = cachedUser.name,
-                    userBirth = cachedUser.birth,
                     userPhone = cachedUser.phone
                 )
             }
@@ -164,7 +162,6 @@ class ExpectNumberViewModel @Inject constructor(
 
             reduce {
                 state.copy(
-                    count = result.count,
                     lastWeekNumbers = lastWeek,
                     thisWeekNumbers = result.lotto,
                     isThisWeekIssued = true,
@@ -182,10 +179,7 @@ class ExpectNumberViewModel @Inject constructor(
 
     private fun loadWinningStatus() = intent {
         billingRepository.subscriptionStatus.collect { status ->
-            val isSubscribed = status.isActive
-            reduce { state.copy(isSubscribed = isSubscribed) }
-
-            if (isSubscribed && state.winningNumbers.isEmpty()) {
+            if (status.isActive && state.winningNumbers.isEmpty()) {
                 getLottoNumberUseCase(round = 0)
                     .onSuccess { result ->
                         val winningNumbers = listOf(
@@ -210,20 +204,16 @@ class ExpectNumberViewModel @Inject constructor(
 
 @Immutable
 data class ExpectNumberState(
-    val count: Int = 0,
     val lastWeekNumbers: List<String> = emptyList(),  // 저번주 번호 (10개)
     val thisWeekNumbers: List<String> = emptyList(),  // 이번주 번호 (10개)
     val isThisWeekIssued: Boolean = false,             // 이번주 발급 여부
     val thisWeekRange: String = "",                    // 이번주 범위 (02.22 ~ 02.28)
     val lastWeekRange: String = "",                    // 저번주 범위 (02.15 ~ 02.21)
     val userEmail: String = "",
-    val userName: String = "",
-    val userBirth: String = "",
     val userPhone: String = "",
     val isIssueWindowClosed: Boolean = false,
     val showIssueWindowClosedDialog: Boolean = false,
     val winningNumbers: List<Int> = emptyList(),
-    val isSubscribed: Boolean = false,
     val isLoading: Boolean = false,
 )
 

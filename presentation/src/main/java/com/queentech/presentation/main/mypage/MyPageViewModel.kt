@@ -33,7 +33,7 @@ class MyPageViewModel @Inject constructor(
         buildSettings = {
             this.exceptionHandler = CoroutineExceptionHandler { _, throwable ->
                 intent {
-                    reduce { state.copy(isLoading = false, isBillingLoading = false) }
+                    reduce { state.copy(isBillingLoading = false) }
                     postSideEffect(MyPageSideEffect.Toast("정보를 처리하지 못했습니다."))
                     Log.e(TAG, "MyPage operation failed")
                 }
@@ -153,7 +153,6 @@ class MyPageViewModel @Inject constructor(
 @Immutable
 data class MyPageState(
     val user: User? = null,
-    val isLoading: Boolean = false,
     val subscriptionStatus: SubscriptionStatus = SubscriptionStatus(
         isActive = false, productId = null, expiryTimeMillis = null
     ),
