@@ -15,6 +15,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
+import javax.inject.Singleton
 
 
 const val LOTTO_SUB_BACKEND_URL = "https://www.fisherlotto.com:3001/"
@@ -29,6 +30,7 @@ object RetrofitModule {
     }
 
     @Provides
+    @Singleton
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient
             .Builder()
@@ -41,8 +43,9 @@ object RetrofitModule {
 
     // --- 서브서버 Retrofit ---
     @Provides
+    @Singleton
     @Named("lotto-sub")
-    fun providePaymentsRetrofit(client: OkHttpClient): Retrofit {
+    fun provideLottoSubRetrofit(client: OkHttpClient): Retrofit {
         val gsonConverterFactory = GsonConverterFactory.create()
 
         return Retrofit.Builder()
@@ -54,24 +57,28 @@ object RetrofitModule {
 
     // --- FCM 서비스 (lotto-sub 서버 사용) ---
     @Provides
+    @Singleton
     fun provideFcmService(@Named("lotto-sub") retrofit: Retrofit): FcmService {
         return retrofit.create(FcmService::class.java)
     }
 
     // --- Billing 서비스 (lotto-sub 서버 사용) ---
     @Provides
+    @Singleton
     fun provideBillingService(@Named("lotto-sub") retrofit: Retrofit): BillingService {
         return retrofit.create(BillingService::class.java)
     }
 
     // --- User 서비스 (lotto-sub 서버 사용) ---
     @Provides
+    @Singleton
     fun provideUserService(@Named("lotto-sub") retrofit: Retrofit): UserService {
         return retrofit.create(UserService::class.java)
     }
 
     // --- SubLotto 서비스 (lotto-sub 서버 사용) ---
     @Provides
+    @Singleton
     fun provideSubLottoService(@Named("lotto-sub") retrofit: Retrofit): SubLottoService {
         return retrofit.create(SubLottoService::class.java)
     }
