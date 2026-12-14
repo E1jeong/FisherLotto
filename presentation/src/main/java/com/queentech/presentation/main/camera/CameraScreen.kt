@@ -1,9 +1,7 @@
 package com.queentech.presentation.main.camera
 
-import android.os.Build
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -51,7 +49,6 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-@RequiresApi(Build.VERSION_CODES.R)
 @Composable
 fun CameraScreen(
     viewModel: CameraViewModel = hiltViewModel(),

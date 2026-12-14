@@ -1,8 +1,6 @@
 package com.queentech.fisherlotto.navigation
 
 import android.Manifest
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,7 +37,6 @@ import com.queentech.presentation.main.home.HomeScreen
 import com.queentech.presentation.main.mypage.MyPageScreen
 import com.queentech.presentation.main.statistic.StatisticScreen
 
-@RequiresApi(Build.VERSION_CODES.R)
 @Composable
 fun NavigationHost() {
     val navController = rememberNavController()
@@ -134,7 +131,6 @@ fun NavigationHost() {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.R)
 @Composable
 private fun CameraPermissionScreen() {
     val context = LocalContext.current

@@ -5,12 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Environment
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -19,36 +16,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.window.Dialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.queentech.presentation.component.dialog.BaseDialog
-import com.queentech.presentation.component.dialog.model.DialogButton
-import com.queentech.presentation.component.dialog.model.DialogContent
-import com.queentech.presentation.component.dialog.model.DialogText
-import com.queentech.presentation.component.dialog.model.DialogTitle
+import com.queentech.presentation.component.dialog.ConfirmDialog
 
 enum class PermissionState {
-    Granted, Denied, NeedsSpecialPermission
+    Granted, Denied
 }
 
-@RequiresApi(Build.VERSION_CODES.R)
 object PermissionHelper {
 
     fun checkPermissions(context: Context, permissions: List<String>): PermissionState {
-        val specialPermission =
-            permissions.find { it == android.Manifest.permission.MANAGE_EXTERNAL_STORAGE }
-        if (specialPermission != null) {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                if (Environment.isExternalStorageManager()) PermissionState.Granted else PermissionState.NeedsSpecialPermission
-            } else {
-                PermissionState.Granted
-            }
-        }
-
         return if (permissions.all { permission ->
                 ContextCompat.checkSelfPermission(
                     context,
@@ -73,18 +54,8 @@ object PermissionHelper {
         }
         context.startActivity(intent)
     }
-
-    fun openManageAllFilesSettings(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-            context.startActivity(intent)
-        } else {
-            openAppSettings(context)
-        }
-    }
 }
 
-@RequiresApi(Build.VERSION_CODES.R)
 @Composable
 fun permissionRequest(
     permissions: List<String>,
@@ -126,11 +97,6 @@ fun permissionRequest(
                     permissionLauncher.launch(permissions.toTypedArray())
                 }
             }
-
-            PermissionState.NeedsSpecialPermission -> {
-                showRationale = true
-            }
-
         }
     }
 
@@ -150,11 +116,7 @@ fun permissionRequest(
             text = rationaleText,
             onConfirm = {
                 showRationale = false
-                if (permissionState == PermissionState.NeedsSpecialPermission) {
-                    PermissionHelper.openManageAllFilesSettings(context)
-                } else {
-                    PermissionHelper.openAppSettings(context)
-                }
+                PermissionHelper.openAppSettings(context)
             },
             onDismiss = {
                 showRationale = false
@@ -173,20 +135,14 @@ private fun RationaleDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        BaseDialog(
-            dialogTitle = DialogTitle.Default(text = title),
-            dialogContent = DialogContent.Default(DialogText.Default(text = text)),
-            buttons = listOf(
-                DialogButton.UnderlinedText(
-                    title = "설정으로 이동",
-                    action = onConfirm
-                ),
-                DialogButton.Primary(
-                    title = "취소",
-                    action = onDismiss
-                )
-            )
-        )
-    }
+    ConfirmDialog(
+        visible = true,
+        headerLabel = "PERMISSION",
+        title = title,
+        message = text,
+        confirmText = "설정으로 이동",
+        dismissText = "취소",
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+    )
 }
