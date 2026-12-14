@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -18,18 +19,22 @@ fun getSecretOrLocalProperty(key: String, defaultValue: String = ""): String {
         val value = props.getProperty(key)
         if (!value.isNullOrBlank()) return value
     }
-    val localProperties = com.android.build.gradle.internal.cxx.configure.gradleLocalProperties(rootDir, providers)
+    val localProperties = Properties()
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        localFile.reader(Charsets.UTF_8).use { localProperties.load(it) }
+    }
     return localProperties.getProperty(key, defaultValue) ?: defaultValue
 }
 
 android {
     namespace = "com.queentech.fisherlotto"
-    compileSdk = 36
+    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "com.queentech.fisherlotto"
-        minSdk = 26
-        targetSdk = 36
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = project.findProperty("versionCode")?.toString()?.toInt() ?: 8 // CI는 -PversionCode로 주입
         versionName = project.findProperty("versionName")?.toString() ?: "0.0.8" // CI는 태그(v0.0.9 → 0.0.9)로 주입
 
@@ -63,14 +68,17 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
     buildFeatures {
         compose = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.fromTarget(libs.versions.jvmTarget.get()))
     }
 }
 

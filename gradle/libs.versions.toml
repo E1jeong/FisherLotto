@@ -1,4 +1,10 @@
 [versions]
+# Android SDK and JVM levels shared by every module
+compileSdk = "36"
+targetSdk = "36"
+minSdk = "26"
+jvmTarget = "17"
+
 agp = "8.10.1"
 kotlin = "2.0.0"
 coreKtx = "1.15.0"
