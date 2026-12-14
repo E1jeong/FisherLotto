@@ -10,6 +10,7 @@ import com.queentech.data.model.login.RecoverUserRequestBody
 import com.queentech.data.model.login.SignUpUserRequestBody
 import com.queentech.data.model.login.VerifyEmailCodeRequestBody
 import com.queentech.data.model.service.UserService
+import com.queentech.data.util.resultOf
 import com.queentech.domain.model.common.CommonResponse
 import com.queentech.domain.model.login.SignUpException
 import com.queentech.domain.model.login.SignUpResultStatus
@@ -35,7 +36,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun sendVerificationCode(
         email: String,
         purpose: EmailVerificationPurpose,
-    ): Result<CommonResponse> = runCatching {
+    ): Result<CommonResponse> = resultOf {
         userService.sendVerificationCode(
             EmailRequestBody(
                 email = email.trim().lowercase(),
@@ -48,7 +49,7 @@ class UserRepositoryImpl @Inject constructor(
         email: String,
         code: String,
         purpose: EmailVerificationPurpose,
-    ): Result<CommonResponse> = runCatching {
+    ): Result<CommonResponse> = resultOf {
         userService.verifyEmailCode(
             VerifyEmailCodeRequestBody(
                 email = email.trim().lowercase(),
@@ -62,7 +63,7 @@ class UserRepositoryImpl @Inject constructor(
         email: String,
         phone: String,
         verificationToken: String,
-    ): Result<User> = runCatching {
+    ): Result<User> = resultOf {
         val response = userService.recoverUser(
             RecoverUserRequestBody(
                 email = email.trim().lowercase(),
@@ -98,41 +99,37 @@ class UserRepositoryImpl @Inject constructor(
         birth: String,
         phone: String,
         verificationToken: String,
-    ): Result<User> {
-        return try {
-            val normalizedEmail = email.trim().lowercase()
-            val requestBody = SignUpUserRequestBody(
-                name = name,
-                email = normalizedEmail,
-                birth = birth,
-                phone = phone,
-                verificationToken = verificationToken,
-            )
+    ): Result<User> = resultOf {
+        val normalizedEmail = email.trim().lowercase()
+        val requestBody = SignUpUserRequestBody(
+            name = name,
+            email = normalizedEmail,
+            birth = birth,
+            phone = phone,
+            verificationToken = verificationToken,
+        )
 
-            val responseDto = userService.signUpUser(requestBody)
-            val response = responseDto.toDomainModel()
-            if (response.statusInt == SignUpResultStatus.OK.status) {
-                val user = User(name, normalizedEmail, birth, phone)
-                localDataSource.saveUser(user) // DataStore에 영속 저장
-                responseDto.sessionToken?.let { localDataSource.saveSessionToken(it) }
-                Result.success(user)
-            } else {
-                val status = SignUpResultStatus.entries.firstOrNull {
-                    it.status == response.statusInt
-                } ?: SignUpResultStatus.ERROR
-                val errorMessage = when (status) {
-                    SignUpResultStatus.DUPLICATED_EMAIL -> "이미 등록된 이메일입니다."
-                    SignUpResultStatus.DUPLICATED_PHONE_NUMBER -> "이미 등록된 전화번호입니다."
-                    SignUpResultStatus.ERROR_REGISTER -> "등록 중 오류가 발생했습니다."
-                    SignUpResultStatus.ERROR_REQUEST -> "요청 오류가 발생했습니다."
-                    SignUpResultStatus.EMAIL_PROOF_INVALID -> "이메일 인증을 다시 진행해주세요."
-                    else -> "회원가입에 실패했습니다. (${response.status})"
-                }
-                return Result.failure(SignUpException(status, errorMessage))
+        val responseDto = userService.signUpUser(requestBody)
+        val response = responseDto.toDomainModel()
+        if (response.statusInt != SignUpResultStatus.OK.status) {
+            val status = SignUpResultStatus.entries.firstOrNull {
+                it.status == response.statusInt
+            } ?: SignUpResultStatus.ERROR
+            val errorMessage = when (status) {
+                SignUpResultStatus.DUPLICATED_EMAIL -> "이미 등록된 이메일입니다."
+                SignUpResultStatus.DUPLICATED_PHONE_NUMBER -> "이미 등록된 전화번호입니다."
+                SignUpResultStatus.ERROR_REGISTER -> "등록 중 오류가 발생했습니다."
+                SignUpResultStatus.ERROR_REQUEST -> "요청 오류가 발생했습니다."
+                SignUpResultStatus.EMAIL_PROOF_INVALID -> "이메일 인증을 다시 진행해주세요."
+                else -> "회원가입에 실패했습니다. (${response.status})"
             }
-        } catch (e: Exception) {
-            Result.failure(e)
+            throw SignUpException(status, errorMessage)
         }
+
+        val user = User(name, normalizedEmail, birth, phone)
+        localDataSource.saveUser(user) // DataStore에 영속 저장
+        responseDto.sessionToken?.let { localDataSource.saveSessionToken(it) }
+        user
     }
 
     override suspend fun login(
@@ -140,27 +137,22 @@ class UserRepositoryImpl @Inject constructor(
         birth: String,
         phone: String,
         email: String
-    ): Result<User> {
-        return try {
-            val body = GetUserRequestBody(
-                email = email,
-                phone = phone
-            )
+    ): Result<User> = resultOf {
+        val body = GetUserRequestBody(
+            email = email,
+            phone = phone
+        )
 
-            // 서버에 유저 존재 여부 조회
-            val response = userService.getUser(body).toDomainModel()
-
-            if (response.statusInt == 8200) {
-                val user = User(name, email, birth, phone)
-                _currentUser.value = user
-                localDataSource.saveUser(user) // DataStore에 영속 저장
-                Result.success(user)
-            } else {
-                Result.failure(Exception("사용자를 찾을 수 없습니다"))
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
+        // 서버에 유저 존재 여부 조회
+        val response = userService.getUser(body).toDomainModel()
+        if (response.statusInt != SignUpResultStatus.OK.status) {
+            throw Exception("사용자를 찾을 수 없습니다")
         }
+
+        val user = User(name, email, birth, phone)
+        _currentUser.value = user
+        localDataSource.saveUser(user) // DataStore에 영속 저장
+        user
     }
 
     // 앱 재시작 시 DataStore에서 복원
@@ -187,18 +179,14 @@ class UserRepositoryImpl @Inject constructor(
         val user = _currentUser.value
             ?: return Result.failure(Exception("로그인된 사용자가 없습니다."))
 
-        return try {
+        return resultOf {
             val sessionToken = localDataSource.getSessionToken()
-                ?: return Result.failure(Exception("회원탈퇴에 실패했습니다."))
+                ?: throw Exception("회원탈퇴에 실패했습니다.")
             val response = userService.withdraw("Bearer $sessionToken").toDomainModel()
-            if (response.statusInt == SignUpResultStatus.OK.status) {
-                logout()
-                Result.success(Unit)
-            } else {
-                Result.failure(Exception("회원탈퇴에 실패했습니다."))
+            if (response.statusInt != SignUpResultStatus.OK.status) {
+                throw Exception("회원탈퇴에 실패했습니다.")
             }
-        } catch (e: Exception) {
-            Result.failure(e)
+            logout()
         }
     }
 }

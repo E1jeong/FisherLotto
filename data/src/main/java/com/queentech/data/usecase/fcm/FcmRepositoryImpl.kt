@@ -5,6 +5,7 @@ import com.queentech.data.database.datastore.FcmLocalDataSource
 import com.queentech.data.database.datastore.UserLocalDataSource
 import com.queentech.data.model.fcm.FcmTokenRequest
 import com.queentech.data.model.service.FcmService
+import com.queentech.data.util.resultOf
 import com.queentech.domain.usecase.fcm.FcmRepository
 import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
@@ -46,14 +47,9 @@ class FcmRepositoryImpl @Inject constructor(
         fcmLocalDataSource.markNotificationPermissionPromptShown()
     }
 
-    override suspend fun sendTokenToServer(fcmToken: String): Result<Unit> {
-        return try {
-            val sessionToken = userLocalDataSource.getSessionToken()
-                ?: return Result.failure(IllegalStateException("Missing session token"))
-            fcmService.registerToken("Bearer $sessionToken", FcmTokenRequest(fcmToken = fcmToken))
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    override suspend fun sendTokenToServer(fcmToken: String): Result<Unit> = resultOf {
+        val sessionToken = userLocalDataSource.getSessionToken()
+            ?: throw IllegalStateException("Missing session token")
+        fcmService.registerToken("Bearer $sessionToken", FcmTokenRequest(fcmToken = fcmToken))
     }
 }

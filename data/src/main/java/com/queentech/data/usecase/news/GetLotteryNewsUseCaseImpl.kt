@@ -3,6 +3,7 @@ package com.queentech.data.usecase.news
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.queentech.data.database.datastore.NewsLocalDataSource
+import com.queentech.data.util.resultOf
 import com.queentech.domain.model.news.NewsArticle
 import com.queentech.domain.usecase.news.GetLotteryNewsUseCase
 import kotlinx.coroutines.Dispatchers
@@ -26,9 +27,9 @@ class GetLotteryNewsUseCaseImpl @Inject constructor(
         maxResults: Int,
         query: String,
         forceRefresh: Boolean,
-    ): Result<List<NewsArticle>> = runCatching {
+    ): Result<List<NewsArticle>> = resultOf {
         if (!forceRefresh) {
-            cachedNews(maxResults)?.let { return@runCatching it }
+            cachedNews(maxResults)?.let { return@resultOf it }
         }
 
         withContext(Dispatchers.IO) {

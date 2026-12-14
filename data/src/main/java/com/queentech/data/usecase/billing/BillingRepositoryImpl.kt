@@ -8,6 +8,7 @@ import com.queentech.data.database.datastore.UserLocalDataSource
 import com.queentech.data.model.billing.ReceiptRequest
 import com.queentech.data.model.billing.SubscriptionQueryRequest
 import com.queentech.data.model.service.BillingService
+import com.queentech.data.util.resultOf
 import com.queentech.domain.model.billing.SubscriptionProduct
 import com.queentech.domain.model.billing.SubscriptionStatus
 import com.queentech.domain.model.billing.SubscriptionVerificationState
@@ -70,7 +71,7 @@ class BillingRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun querySubscriptionProducts(): Result<List<SubscriptionProduct>> = runCatching {
+    override suspend fun querySubscriptionProducts(): Result<List<SubscriptionProduct>> = resultOf {
         val productDetailsList = billingClientWrapper.queryProductDetails(PRODUCT_IDS)
         productDetailsList.also { list ->
             list.forEach { cachedProductDetails[it.productId] = it }
@@ -89,7 +90,7 @@ class BillingRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun launchSubscriptionFlow(activityContext: Any, productId: String): Result<Unit> = runCatching {
+    override suspend fun launchSubscriptionFlow(activityContext: Any, productId: String): Result<Unit> = resultOf {
         val activity = activityContext as Activity
         val productDetails = cachedProductDetails[productId]
             ?: billingClientWrapper.queryProductDetails(listOf(productId)).firstOrNull()
