@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,7 +38,6 @@ import com.queentech.presentation.main.statistic.StatisticScreen
 fun NavigationHost() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
     val currentRoute = navBackStackEntry?.destination?.route
 
     BackHandler(
@@ -93,10 +89,7 @@ fun NavigationHost() {
                                 )
                             },
                             moveToHome = {
-                                navController.navigate(MainNav.Home.route) {
-                                    popUpTo(LoginNav.route) { inclusive = true }
-                                    launchSingleTop = true
-                                }
+                                NavigationHelper.navigateToHomeClearingLogin(navController)
                             }
                         )
                     }
@@ -106,10 +99,7 @@ fun NavigationHost() {
                     composable(route = AccountRecoveryNav.route) {
                         AccountRecoveryScreen(
                             moveToHome = {
-                                navController.navigate(MainNav.Home.route) {
-                                    popUpTo(LoginNav.route) { inclusive = true }
-                                    launchSingleTop = true
-                                }
+                                NavigationHelper.navigateToHomeClearingLogin(navController)
                             }
                         )
                     }
@@ -125,8 +115,7 @@ fun NavigationHost() {
                         currentRoute = currentRoute
                     )
                 }
-            },
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+            }
         )
     }
 }

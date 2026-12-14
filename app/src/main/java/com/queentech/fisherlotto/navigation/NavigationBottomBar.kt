@@ -22,18 +22,10 @@ fun NavigationBottomBar(
     navController: NavHostController,
     currentRoute: String?
 ) {
-    val mainBottomNavigationItems = listOf(
-        MainNav.Camera,
-        MainNav.ExpectNumber,
-        MainNav.Home,
-        MainNav.Statistic,
-        MainNav.MyPage,
-    )
-
     Column {
         HorizontalDivider(thickness = 1.dp, color = DividerColor)
         NavigationBar(containerColor = BgDark) {
-            mainBottomNavigationItems.forEach { item ->
+            MainNav.entries.forEach { item ->
                 NavigationBarItem(
                     icon = { Icon(imageVector = item.icon, contentDescription = item.title) },
                     selected = currentRoute == item.route,

@@ -18,7 +18,7 @@ import com.queentech.fisherlotto.navigation.RouteName.STATISTIC
 
 sealed class MainNav(
     override val route: String,
-    override val title: String,
+    val title: String,
     val icon: ImageVector
 ) : Destination {
 
@@ -29,33 +29,27 @@ sealed class MainNav(
     data object MyPage : MainNav(MY_PAGE, "내 정보", Icons.Filled.AccountCircle)
 
     companion object {
-        fun isMainRoute(route: String?): Boolean {
-            return when (route) {
-                CAMERA, HOME, STATISTIC, EXPECT_NUMBER, MY_PAGE -> true
-                else -> false
-            }
-        }
+        // Bottom-bar order. Lazy so the list is built after every tab object exists.
+        val entries: List<MainNav> by lazy { listOf(Camera, ExpectNumber, Home, Statistic, MyPage) }
+
+        fun isMainRoute(route: String?): Boolean = entries.any { it.route == route }
     }
 }
 
 object LoginNav : Destination {
     override val route: String = LOGIN
-    override val title: String = "로그인"
 }
 
 object SignUpNav : Destination {
     override val route: String = SIGNUP
-    override val title: String = "회원가입"
 }
 
 object AccountRecoveryNav : Destination {
     override val route: String = ACCOUNT_RECOVERY
-    override val title: String = "계정 복구"
 }
 
 interface Destination {
     val route: String
-    val title: String
 }
 
 object RouteName {
