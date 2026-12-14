@@ -14,7 +14,6 @@ class BillingRepositoryImplTest {
             isActive = true,
             productId = "fisherlotto_monthly",
             expiryTimeMillis = 2_000L,
-            autoRenewing = true,
             verificationState = SubscriptionVerificationState.VERIFIED,
         )
 
@@ -27,7 +26,6 @@ class BillingRepositoryImplTest {
             isActive = true,
             productId = "fisherlotto_monthly",
             expiryTimeMillis = 1_000L,
-            autoRenewing = false,
             verificationState = SubscriptionVerificationState.VERIFIED,
         )
         val unverified = expired.copy(

@@ -103,7 +103,7 @@ class ExpectNumberViewModelPreFetchTest {
             GetExpectNumber(count = 2, lotto = mockNumbers)
         )
         every { billingRepository.subscriptionStatus } returns flowOf(
-            SubscriptionStatus(isActive = false, productId = null, expiryTimeMillis = null, autoRenewing = false)
+            SubscriptionStatus(isActive = false, productId = null, expiryTimeMillis = null)
         )
 
         val vm = createViewModel()

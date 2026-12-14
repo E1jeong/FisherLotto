@@ -43,7 +43,7 @@ class BillingRepositoryImpl @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _subscriptionStatus = MutableStateFlow(
-        SubscriptionStatus(isActive = false, productId = null, expiryTimeMillis = null, autoRenewing = false)
+        SubscriptionStatus(isActive = false, productId = null, expiryTimeMillis = null)
     )
     override val subscriptionStatus: Flow<SubscriptionStatus> = _subscriptionStatus.asStateFlow()
 
@@ -78,11 +78,8 @@ class BillingRepositoryImpl @Inject constructor(
 
             SubscriptionProduct(
                 productId = details.productId,
-                name = details.name,
-                description = details.description,
                 formattedPrice = pricingPhase.formattedPrice,
                 billingPeriod = pricingPhase.billingPeriod,
-                priceAmountMicros = pricingPhase.priceAmountMicros,
             )
         }
     }
@@ -158,7 +155,6 @@ class BillingRepositoryImpl @Inject constructor(
                     isActive = true,
                     productId = productId,
                     expiryTimeMillis = expiryMillis,
-                    autoRenewing = purchase.isAutoRenewing,
                     verificationState = SubscriptionVerificationState.VERIFIED,
                 )
 
@@ -237,7 +233,6 @@ class BillingRepositoryImpl @Inject constructor(
                     isActive = false,
                     productId = null,
                     expiryTimeMillis = null,
-                    autoRenewing = false,
                     verificationState = if (serverResponse.success) {
                         SubscriptionVerificationState.VERIFIED
                     } else {
@@ -255,7 +250,6 @@ class BillingRepositoryImpl @Inject constructor(
                 isActive = true,
                 productId = productId,
                 expiryTimeMillis = expiryMillis,
-                autoRenewing = activePurchase.isAutoRenewing,
                 cancelAtPeriodEnd = serverResponse.cancelAtPeriodEnd ?: false,
                 isOnHold = serverResponse.isOnHold ?: false,
                 verificationState = SubscriptionVerificationState.VERIFIED,
@@ -269,7 +263,6 @@ class BillingRepositoryImpl @Inject constructor(
                 isActive = false,
                 productId = null,
                 expiryTimeMillis = null,
-                autoRenewing = false,
                 verificationState = SubscriptionVerificationState.VERIFIED,
             )
         }
@@ -286,7 +279,6 @@ class BillingRepositoryImpl @Inject constructor(
             isActive = false,
             productId = null,
             expiryTimeMillis = null,
-            autoRenewing = false,
             verificationState = SubscriptionVerificationState.FAILED,
         )
     }

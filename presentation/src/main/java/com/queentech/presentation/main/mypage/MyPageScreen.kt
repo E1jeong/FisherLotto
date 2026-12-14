@@ -717,7 +717,7 @@ private fun MyPageScreenPreview() {
                 phone = "010-1234-5678",
             ),
             subscriptionProducts = listOf(
-                SubscriptionProduct("fisherlotto_monthly", "월간 구독", "매월 자동 결제", "₩4,900", "P1M"),
+                SubscriptionProduct("fisherlotto_monthly", "₩4,900", "P1M"),
             ),
         ),
     )
@@ -738,7 +738,6 @@ private fun MyPageSubscribedPreview() {
                 isActive = true,
                 productId = "fisherlotto_monthly",
                 expiryTimeMillis = null,
-                autoRenewing = true,
             ),
         ),
     )

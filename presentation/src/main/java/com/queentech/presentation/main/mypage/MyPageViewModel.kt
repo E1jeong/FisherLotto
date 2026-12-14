@@ -155,7 +155,7 @@ data class MyPageState(
     val user: User? = null,
     val isLoading: Boolean = false,
     val subscriptionStatus: SubscriptionStatus = SubscriptionStatus(
-        isActive = false, productId = null, expiryTimeMillis = null, autoRenewing = false
+        isActive = false, productId = null, expiryTimeMillis = null
     ),
     val subscriptionProducts: List<SubscriptionProduct> = emptyList(),
     val isBillingLoading: Boolean = false,
