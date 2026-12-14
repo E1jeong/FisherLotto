@@ -143,7 +143,6 @@ class UserRepositoryImplTest {
             email = "server@example.com",
             birth = "1988-12-31",
             phone = "01099998888",
-            tier = User.TIER_PREMIUM,
         )
         coEvery {
             userService.recoverUser(
@@ -159,7 +158,6 @@ class UserRepositoryImplTest {
             email = recoveredUser.email,
             birth = recoveredUser.birth,
             phone = recoveredUser.phone,
-            tier = recoveredUser.tier,
             sessionToken = "session-1",
         )
         coJustRun { localDataSource.saveUser(recoveredUser) }
@@ -183,7 +181,6 @@ class UserRepositoryImplTest {
             status = "8200",
             email = "user@example.com",
             phone = "01011112222",
-            tier = User.TIER_FREE,
         )
 
         val result = repository.recoverAccount(

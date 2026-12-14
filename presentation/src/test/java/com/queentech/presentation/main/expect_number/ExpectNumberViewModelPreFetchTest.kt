@@ -43,7 +43,6 @@ class ExpectNumberViewModelPreFetchTest {
         email = "test@fisherlotto.com",
         birth = "19900101",
         phone = "01012345678",
-        tier = User.TIER_FREE,
     )
 
     private fun createViewModel(): ExpectNumberViewModel {

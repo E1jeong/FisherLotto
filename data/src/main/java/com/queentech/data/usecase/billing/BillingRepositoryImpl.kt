@@ -12,9 +12,7 @@ import com.queentech.data.util.resultOf
 import com.queentech.domain.model.billing.SubscriptionProduct
 import com.queentech.domain.model.billing.SubscriptionStatus
 import com.queentech.domain.model.billing.SubscriptionVerificationState
-import com.queentech.domain.model.login.User
 import com.queentech.domain.usecase.billing.BillingRepository
-import com.queentech.domain.usecase.login.UserRepository
 import com.queentech.domain.usecase.lotto.LottoIssueRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +37,6 @@ class BillingRepositoryImpl @Inject constructor(
     private val billingClientWrapper: BillingClientWrapper,
     private val billingService: BillingService,
     private val userLocalDataSource: UserLocalDataSource,
-    private val userRepository: UserRepository,
     private val lottoIssueRepository: LottoIssueRepository,
 ) : BillingRepository {
 
@@ -164,7 +161,6 @@ class BillingRepositoryImpl @Inject constructor(
                     autoRenewing = purchase.isAutoRenewing,
                     verificationState = SubscriptionVerificationState.VERIFIED,
                 )
-                userRepository.updateTier(User.TIER_PREMIUM)
 
                 if (resetExpectedNumbersOnSuccess) {
                     resetCurrentWeekExpectedNumbers()
@@ -248,7 +244,6 @@ class BillingRepositoryImpl @Inject constructor(
                         SubscriptionVerificationState.FAILED
                     },
                 )
-                if (serverResponse.success) userRepository.updateTier(User.TIER_FREE)
                 return if (serverResponse.success) {
                     Result.success(_subscriptionStatus.value)
                 } else {
@@ -265,7 +260,6 @@ class BillingRepositoryImpl @Inject constructor(
                 isOnHold = serverResponse.isOnHold ?: false,
                 verificationState = SubscriptionVerificationState.VERIFIED,
             )
-            userRepository.updateTier(User.TIER_PREMIUM)
         } else {
             if (shouldPreserveValidEntitlement(_subscriptionStatus.value)) {
                 Log.w(TAG, "Keeping the verified entitlement while Play Store purchase cache is unavailable")
@@ -278,7 +272,6 @@ class BillingRepositoryImpl @Inject constructor(
                 autoRenewing = false,
                 verificationState = SubscriptionVerificationState.VERIFIED,
             )
-            userRepository.updateTier(User.TIER_FREE)
         }
         return Result.success(_subscriptionStatus.value)
     }

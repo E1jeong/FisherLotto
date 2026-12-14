@@ -84,8 +84,6 @@ class UserRepositoryImpl @Inject constructor(
                 ?: throw IllegalStateException("Missing recovered birth"),
             phone = response.phone?.takeIf(String::isNotBlank)
                 ?: throw IllegalStateException("Missing recovered phone"),
-            tier = response.tier?.takeIf { it == User.TIER_FREE || it == User.TIER_PREMIUM }
-                ?: throw IllegalStateException("Invalid recovered tier"),
         )
         localDataSource.saveUser(user)
         response.sessionToken?.let { localDataSource.saveSessionToken(it) }
@@ -166,13 +164,6 @@ class UserRepositoryImpl @Inject constructor(
         runCatching { localDataSource.clear() }
         runCatching { lottoIssueDao.deleteAll() }
         runCatching { scanHistoryDao.deleteAll() }
-    }
-
-    // 서버 tier는 서브백엔드가 Google Play 검증 결과로만 갱신한다. 앱은 로컬 캐시만 관리한다.
-    override suspend fun updateTier(tier: String) {
-        val user = _currentUser.value ?: return
-        _currentUser.value = user.copy(tier = tier)
-        localDataSource.updateTier(tier)
     }
 
     override suspend fun deleteAccount(): Result<Unit> {

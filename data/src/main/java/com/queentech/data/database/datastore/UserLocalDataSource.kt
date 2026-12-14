@@ -18,7 +18,6 @@ class UserLocalDataSource @Inject constructor(
         private val KEY_BIRTH = stringPreferencesKey("birth")
         private val KEY_PHONE = stringPreferencesKey("phone")
         private val KEY_EMAIL = stringPreferencesKey("email")
-        private val KEY_TIER = stringPreferencesKey("tier")
         private val KEY_SESSION_TOKEN = stringPreferencesKey("session_token")
     }
 
@@ -29,7 +28,6 @@ class UserLocalDataSource @Inject constructor(
             prefs[KEY_EMAIL] = user.email
             prefs[KEY_BIRTH] = user.birth
             prefs[KEY_PHONE] = user.phone
-            prefs[KEY_TIER] = user.tier
         }
     }
 
@@ -41,15 +39,7 @@ class UserLocalDataSource @Inject constructor(
             birth = prefs[KEY_BIRTH] ?: "",
             phone = prefs[KEY_PHONE] ?: "",
             email = email,
-            tier = prefs[KEY_TIER] ?: User.TIER_FREE,
         )
-    }
-
-    // 등급 업데이트
-    suspend fun updateTier(tier: String) {
-        dataStore.edit { prefs ->
-            prefs[KEY_TIER] = tier
-        }
     }
 
     // 서브 서버 세션 토큰 (가입·복구 응답으로만 발급, 로그아웃 시 clear()로 함께 삭제)
