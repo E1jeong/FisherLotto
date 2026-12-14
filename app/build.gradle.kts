@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics.plugin)
-    id("dagger.hilt.android.plugin")
+    alias(libs.plugins.google.hilt)
     alias(libs.plugins.ksp)
 }
 
@@ -33,7 +33,6 @@ android {
         versionCode = project.findProperty("versionCode")?.toString()?.toInt() ?: 8 // CI는 -PversionCode로 주입
         versionName = project.findProperty("versionName")?.toString() ?: "0.0.8" // CI는 태그(v0.0.9 → 0.0.9)로 주입
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -72,7 +71,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -86,13 +84,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
     implementation(libs.material.icon.extended)
 
     implementation(project(":domain"))
@@ -107,7 +99,6 @@ dependencies {
     implementation(libs.firebase.crashlytics)
 
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.navigation.compose.hilt)
 
     implementation(libs.androidx.work.runtime.ktx)
 }

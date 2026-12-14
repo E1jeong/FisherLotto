@@ -43,7 +43,7 @@
 
 ### 네트워크 및 데이터
 
-- **Retrofit** 2.9.0 + **OkHttp** 4.12.0 — REST API 통신 (타임아웃 30초, 로깅 인터셉터)
+- **Retrofit** 2.11.0 + **OkHttp** 4.12.0 — REST API 통신 (타임아웃 30초, 로깅 인터셉터)
 - **@Named Retrofit** — 서브 백엔드(`https://www.fisherlotto.com:3001/`) 단일 클라이언트
 - **Kotlinx Serialization / Gson** — JSON 직렬화 (스캔 이력은 Serialization, API는 Gson)
 - **Room** 2.6.1 — 로컬 데이터베이스 (추천 번호 발급 이력 + QR 스캔 이력, DB v3)
@@ -75,7 +75,6 @@
 ### 테스트
 
 - **JUnit 4** + **MockK** 1.13.12 — 단위 테스트
-- **Turbine** 1.1.0 — Flow 테스트
 
 ## 모듈 구조
 
