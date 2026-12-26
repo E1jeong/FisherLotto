@@ -14,6 +14,10 @@ npm run render             # → out/shorts.mp4
 - 전회차 통계가 없으면 `전회차 대비 …` 줄은 자동으로 숨겨집니다.
 - `src/data.json`, `public/`, `out/`은 자동 생성 파일이라 git에서 제외됩니다.
 
+## AI 배경 영상
+
+물속 배경(`src/bg/underwater.mp4`)은 LTX-2.5로 한 번 만들어 둔 4초 반복 영상이라, 매주 다시 만들지 않습니다. LTX-2 라이선스가 AI 생성 표시를 요구하므로 화면 아래 푸터의 `AI로 생성한 영상 포함` 문구를 지우지 마세요.
+
 ## BGM 출처 표기 (필수)
 
 BGM(`src/bgm/happy_boy_theme.mp3`)은 CC BY 4.0이라, 영상을 올릴 때마다 설명란에 아래 문구를 넣어야 합니다. YouTube 밖(릴스, 틱톡 등)에 올릴 때도 같습니다.

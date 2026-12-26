@@ -1,4 +1,5 @@
-import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Img, Loop, OffthreadVideo, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import underwaterBg from './bg/underwater.mp4';
 import happyBoyThemeBgm from './bgm/happy_boy_theme.mp3';
 import data from './data.json';
 import badgePopSfx from './sfx/badge_pop.wav';
@@ -38,75 +39,17 @@ const kstDate = (iso: string) => {
   return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
 };
 
-const Bubbles = () => {
-  const f = useCurrentFrame();
-  return (
-    <>
-      {[120, 300, 760, 920, 480, 640].map((x, i) => {
-        const y = 2000 - ((f * (3 + (i % 3)) + i * 330) % 2200);
-        const r = 10 + (i % 3) * 8;
-        return (
-          <div key={i} style={{position: 'absolute', left: x + Math.sin((f + i * 20) / 15) * 14, top: y, width: r, height: r, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.25)'}} />
-        );
-      })}
-    </>
-  );
-};
-
-// 물속 분위기: 수면 일렁임, 빛줄기, 부유물, 해초, 비네트. 인트로에서 강하게, 이후엔 숫자 가독성을 위해 약하게
-const RAYS = [
-  {x: 150, w: 230, a: 16},
-  {x: 390, w: 170, a: 7},
-  {x: 610, w: 270, a: -3},
-  {x: 830, w: 190, a: -11},
-  {x: 1010, w: 150, a: -19},
-];
-const KELP = [
-  {x: 50, h: 560, w: 28},
-  {x: 140, h: 400, w: 20},
-  {x: 970, h: 480, w: 26},
-  {x: 1050, h: 320, w: 18},
-];
+// 물속 배경: LTX-2.5로 만든 4초 반복 영상. 인트로 뒤에는 숫자 가독성을 위해 어둡게
+const BG_FRAMES = 120;
 const Water = () => {
   const f = useCurrentFrame();
-  const level = interpolate(f, [95, 130], [1, 0.45], clamp);
-  const surface: string[] = [];
-  for (let x = 0; x <= 1080; x += 30) surface.push(`${x},${110 + Math.sin(x / 95 + f / 9) * 14 + Math.sin(x / 41 - f / 6) * 6}`);
+  const dim = interpolate(f, [95, 130], [0, 0.35], clamp);
   return (
     <AbsoluteFill>
-      {RAYS.map((r, i) => (
-        <div key={i} style={{position: 'absolute', left: r.x - r.w / 2, top: -80, width: r.w, height: 2000, transformOrigin: '50% 0', transform: `rotate(${r.a + Math.sin(f / 45 + i * 1.3) * 2.5}deg)`, opacity: (0.55 + 0.45 * Math.sin(f / 22 + i * 2.1)) * level, filter: 'blur(18px)'}}>
-          <div style={{width: '100%', height: '100%', clipPath: 'polygon(38% 0, 62% 0, 100% 100%, 0 100%)', background: 'linear-gradient(180deg, rgba(186,230,253,0.30) 0%, rgba(186,230,253,0.09) 45%, rgba(186,230,253,0) 80%)'}} />
-        </div>
-      ))}
-      <svg width={1080} height={320} style={{position: 'absolute', top: 0, opacity: level}}>
-        <defs>
-          <linearGradient id="below-surface" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#BAE6FD" stopOpacity={0.35} />
-            <stop offset="1" stopColor="#BAE6FD" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <rect y={90} width={1080} height={230} fill="url(#below-surface)" />
-        <polygon points={`0,0 ${surface.join(' ')} 1080,0`} fill="rgba(186,230,253,0.22)" />
-        <polyline points={surface.join(' ')} stroke="rgba(224,242,254,0.65)" strokeWidth={4} fill="none" />
-      </svg>
-      {Array.from({length: 40}, (_, i) => {
-        const size = 2 + random(`ps${i}`) * 5;
-        return (
-          <div key={i} style={{position: 'absolute', left: random(`px${i}`) * 1080 + Math.sin(f / 30 + i) * 10, top: ((random(`py${i}`) * 2000 + f * (0.4 + random(`ps${i}`) * 1.2)) % 2000) - 40, width: size, height: size, borderRadius: '50%', background: 'rgba(224,242,254,0.6)', opacity: 0.2 + random(`ps${i}`) * 0.4, filter: size > 5 ? 'blur(1.5px)' : undefined}} />
-        );
-      })}
-      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-        {KELP.map((k, i) => {
-          let d = `M${k.x} 1960`;
-          for (let j = 1; j <= 20; j++) {
-            const t = j / 20;
-            d += ` L${k.x + Math.sin(f / 28 + i * 1.7 - t * 2.2) * t * t * 60} ${1960 - t * k.h}`;
-          }
-          return <path key={i} d={d} stroke="#03122C" strokeWidth={k.w} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={0.9} />;
-        })}
-      </svg>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 70% at 50% 40%, rgba(2,8,23,0) 60%, rgba(2,8,23,0.45) 100%)'}} />
+      <Loop durationInFrames={BG_FRAMES}>
+        <OffthreadVideo muted src={underwaterBg} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+      </Loop>
+      <AbsoluteFill style={{background: `rgba(4,18,48,${dim})`}} />
     </AbsoluteFill>
   );
 };
@@ -417,14 +360,13 @@ const Bgm = () => {
 };
 
 export const Shorts = () => (
-  <AbsoluteFill style={{fontFamily: FONT, color: '#FFFFFF', background: 'linear-gradient(180deg, #0B3B8C 0%, #0A2A66 55%, #061A40 100%)'}}>
+  <AbsoluteFill style={{fontFamily: FONT, color: '#FFFFFF', background: '#061A40'}}>
     <Bgm />
     <Water />
-    <Bubbles />
     <Sequence durationInFrames={110}><Intro /></Sequence>
     <Sequence from={100} durationInFrames={STATS_DUR}><Stats /></Sequence>
     <Sequence from={100 + STATS_DUR}><Outro /></Sequence>
     {/* 영상 전체 푸터: 하단 약 20%는 Shorts UI에 가려지므로 그 바로 위에 둔다 */}
-    <div style={{position: 'absolute', top: 1480, width: '100%', textAlign: 'center', fontSize: 28, color: 'rgba(255,255,255,0.55)'}}>어부로또 제공</div>
+    <div style={{position: 'absolute', top: 1480, width: '100%', textAlign: 'center', fontSize: 28, color: 'rgba(255,255,255,0.55)'}}>어부로또 제공 · AI로 생성한 영상 포함</div>
   </AbsoluteFill>
 );
